@@ -1,0 +1,296 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Ablation Investigator</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f7f6f3;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--bd:#e2dfd8;--acc:#c2410c;--ok:#2563eb;--track:#e7e4dd;--soft:#f1efe9}
+@media(prefers-color-scheme:dark){:root{--bg:#161513;--fg:#f0eee9;--mut:#9a968c;--card:#201f1c;--bd:#35332e;--acc:#fb923c;--ok:#60a5fa;--track:#2c2a26;--soft:#26241f}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 60px}h1{font-size:24px;margin:0 0 2px}p.s{color:var(--mut);margin:0 0 14px;font-size:14px}
+.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}.tab{padding:7px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer;font:600 14px inherit}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+textarea{width:100%;min-height:70px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;resize:vertical}
+button{font:600 14px -apple-system,system-ui,sans-serif;cursor:pointer;border-radius:8px}
+button.p{padding:9px 18px;border:0;background:var(--acc);color:#fff}button:disabled{opacity:.5;cursor:default}
+button.g{padding:6px 11px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-weight:500;font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-top:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.mut{color:var(--mut);font-size:13px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:40px}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700}
+.big{font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+.pill.s{background:rgba(37,99,235,.12);color:var(--ok)}.pill.h{background:rgba(194,65,12,.12);color:var(--acc)}.pill.m{background:var(--soft);color:var(--mut)}
+.empty{color:var(--mut);font-size:15px}
+/* centered meter */
+.meter{position:relative;height:128px;margin-top:8px;--w:18px}
+.rt{top:58px;width:1px;height:5px;margin-left:-.5px;background:var(--mut);opacity:.6;pointer-events:none}
+.rt.m{height:8px;opacity:.8}.rt.M{height:12px;width:1.5px;opacity:1;background:var(--fg)}
+.rn{top:72px;font:600 12px ui-monospace,monospace;color:var(--fg);transform:translateX(-50%);pointer-events:none}
+.dir{top:108px;font-size:11px;color:var(--mut);pointer-events:none}
+.pos{position:absolute}.at{left:calc(var(--w)/2 + (100% - var(--w))*var(--f,0))}
+.trk{top:44px;height:8px;left:0;right:0;background:var(--track);border-radius:4px}
+.band{top:38px;height:20px;border-radius:5px;pointer-events:none}
+.band.s{background:rgba(37,99,235,.16);border:1.5px solid rgba(37,99,235,.55)}.band.h{background:rgba(194,65,12,.14);border:1.5px solid rgba(194,65,12,.55)}
+.zero{top:26px;width:3px;height:44px;background:var(--fg);margin-left:-1.5px;border-radius:2px;pointer-events:none}
+.tz{top:40px;width:2px;height:16px;background:var(--mut);margin-left:-1px;pointer-events:none}
+.tl{font-size:11px;color:var(--mut);white-space:nowrap;transform:translateX(-50%);text-align:center;pointer-events:none}
+.tl.z{font-size:12px;color:var(--fg);font-weight:600}
+.needle{top:22px;margin-left:-7px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid var(--fg);pointer-events:none}
+.dot{top:44px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--acc);pointer-events:none}
+input[type=range]{position:absolute;left:0;right:0;top:37px;width:100%;height:22px;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{background:transparent;height:22px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:22px;border-radius:5px;background:var(--acc);border:2px solid var(--card);box-shadow:0 0 0 1px var(--acc)}
+input[type=range]::-moz-range-thumb{width:16px;height:20px;border-radius:5px;background:var(--acc);border:2px solid var(--card)}
+.target{font-weight:700;font-size:15px}input[type=number]{width:70px;padding:5px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg);font:inherit}
+details.opt{margin-top:12px;border-top:1px solid var(--bd);padding-top:10px}details.opt summary{cursor:pointer;color:var(--mut);font-size:13px;font-weight:600}
+.optgrid{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin-top:10px;font-size:14px;align-items:center}.optgrid .l{color:var(--mut)}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0;padding:5px 11px;background:var(--card);color:var(--fg);font-weight:500;font-size:13px}
+.seg button.on{background:var(--fg);color:var(--bg)}.seg button+button{border-left:1px solid var(--bd)}
+.hint{grid-column:2;color:var(--mut);font-size:12px;margin-top:-4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.out h3{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:600}pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;margin:0;min-height:40px}
+.hist{display:flex;flex-direction:column;gap:10px;margin-top:14px}.hi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;cursor:pointer}.hi:hover{border-color:var(--acc)}
+.hi .h{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--mut)}.hi .h b{color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}.grid .card{margin:0;padding:14px}
+.lvl{display:inline-flex;gap:4px;flex-wrap:wrap}.lvl label{border:1px solid var(--bd);border-radius:6px;padding:3px 8px;font-size:13px;cursor:pointer;background:var(--card)}.lvl input{margin:0 4px 0 0}
+.why{margin-top:22px;border-top:1px solid var(--bd);padding-top:14px;color:var(--mut);font-size:14px}.why b{color:var(--fg)}
+.chips{line-height:2.1;margin-top:4px}.chip{display:inline-block;padding:0 4px;margin:1px;border-radius:4px;font:12.5px ui-monospace,monospace;border:1px solid var(--bd);white-space:pre}
+.chip.tail{opacity:.7;border-style:dashed}.chip.gen{border-color:transparent}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:var(--soft);color:var(--mut);margin-left:6px;font-weight:500}
+.bub{top:10px;transform:translateX(-50%);background:var(--fg);color:var(--bg);font:600 11px ui-monospace,monospace;padding:2px 6px;border-radius:5px;pointer-events:none;white-space:nowrap}
+.knob{padding:12px 0 4px;border-top:1px solid var(--bd)}.knob:first-child{border-top:0;padding-top:0}
+.kh{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.kh .v{margin-left:auto;font:500 12px ui-monospace,monospace;color:var(--mut)}.knob.on .kh .v{color:var(--acc);font-weight:700}
+.kx{border:0;background:none;color:var(--mut);cursor:pointer;font-size:13px;padding:0 4px;border-radius:4px}.kx:hover{background:var(--soft)}
+.km{position:relative;height:56px;--w:16px;margin-top:4px}
+.km .trk{top:24px;height:6px}.km .band{top:20px;height:14px;border-radius:4px}.km .zero{top:14px;height:26px;width:2px;margin-left:-1px}
+.km .tz{top:19px;height:16px}.km .needle{top:8px;border-left-width:6px;border-right-width:6px;margin-left:-6px;border-top-width:10px}
+.km .rt{top:38px;height:4px}.km .rt.M{height:7px;width:1px}.km .rn{top:46px;font-size:10px;font-weight:500;color:var(--mut)}.km .bub{top:-6px}
+.km input[type=range]{top:18px;height:18px}.km input[type=range]::-webkit-slider-runnable-track{height:18px}
+.km input[type=range]::-webkit-slider-thumb{width:16px;height:18px}
+.knob:not(.on) .km input[type=range]::-webkit-slider-thumb{background:var(--card);border:2px solid var(--mut);box-shadow:none}
+.kopt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut);padding:2px 0 8px}
+.km .ghost{border-top-color:var(--mut);opacity:.55}
+.kn{cursor:pointer;border-bottom:2px solid transparent}.kn:hover{border-bottom-color:var(--bd)}.knob.tint .kn{border-bottom-color:var(--acc)}
+.tk{border-radius:3px;cursor:default}.tk.hov{outline:2px solid var(--fg);outline-offset:0}
+.km .mk{top:2px;transform:translateX(-50%);font:600 9px ui-monospace,monospace;padding:0 3px;border-radius:3px;cursor:help;white-space:nowrap}
+.km .mk.s{color:var(--ok);background:rgba(37,99,235,.1)}.km .mk.h{color:var(--acc);background:rgba(194,65,12,.1)}
+.knob{transition:background .15s}
+.knob.on{background:rgba(194,65,12,.06);box-shadow:inset 3px 0 0 var(--acc);margin:0 -18px;padding-left:18px;padding-right:18px}
+.kh .kopt{display:inline-flex;gap:6px;padding:0;margin-left:6px}.kh .kopt[hidden]{display:none}
+.kh .kopt .seg button{padding:2px 8px;font-size:12px}
+#knobs .kinfo{display:none}
+.kh{position:relative}
+#knobs.m2 .kh .kopt{position:absolute;left:0;top:26px;z-index:20;flex-direction:column;align-items:flex-start;gap:8px;margin:0;padding:12px;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);font-weight:400}
+#knobs.m2 .kinfo{display:block;font-size:12px;color:var(--mut)}
+
+.tk.tl2{opacity:.55}
+.kh .ex{display:inline-flex;align-items:center;color:var(--mut);opacity:.7;padding:2px}.kh .ex:hover,.kh .ex.open{opacity:1;color:var(--fg)}
+.kh .ex.mod{opacity:1;color:var(--acc);background:rgba(194,65,12,.1)}
+#knobs.m2 .kh .kopt{top:24px}
+.pop{position:absolute;z-index:30;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:12px;font-size:13px;font-weight:400;color:var(--fg)}
+.pop[hidden]{display:none!important}
+.kinf{left:0;top:26px;width:min(380px,88vw);line-height:1.45}.kinf p{margin:0 0 7px}.kinf p:last-child{margin:0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}.sw.s{background:rgba(37,99,235,.35)}.sw.h{background:rgba(194,65,12,.35)}
+.kcfg{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.kcfg .seg button{padding:3px 9px;font-size:12px}
+#knobs.m1 .kcfg{right:30px;top:26px}
+#knobs.m2 .kcfg{top:4px;transform:translate(-50%,-100%)}
+#knobs.m3 .kcfg{position:static;flex-direction:row;box-shadow:none;border:0;background:none;padding:0 0 10px}
+#knobs.m3 .knob:not(.on) .kcfg{display:none!important}
+.kh .v{display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;border-radius:6px;padding:1px 6px}
+.kh .v .vc{display:none;font-size:10px}.kh .v.click{cursor:pointer;border-color:var(--bd)}.kh .v.click .vc{display:inline}.kh .v.click:hover{background:var(--soft)}
+.kh .v.mod{border-color:var(--acc)}
+.km .bub.pin{pointer-events:auto;cursor:pointer;background:var(--acc);color:#fff}.km .bub.pin.mod{box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--acc)}
+.tk.sel{outline:2px solid var(--acc);outline-offset:0;font-weight:700}#o0d .tk,#o1d .tk{cursor:pointer}
+</style></head><body><main>
+<h1>Ablation Investigator</h1>
+<div class="tabs" id="tabs" hidden><button class="tab" data-v="D1">D1</button></div>
+
+<textarea id="p" placeholder="Type a prompt, then Run  (⌘/Ctrl+Enter)"></textarea>
+<div class="row"><button class="p" id="run">Run</button><span class="mut" id="runmsg"></span></div>
+
+<div class="card" id="scorecard">
+ <div class="top"><span class="kicker">Prompt score</span><span class="big" id="pct" hidden></span><span class="pill" id="lab" hidden></span><span class="empty" id="empty">Run a prompt to see where it lands on the scale.</span></div>
+ <div class="meter" id="meter">
+  <div class="pos trk"></div>
+  <div class="pos band s at" id="bs"></div><div class="pos band h at" id="bh"></div>
+  <div class="pos tz at" id="tz"></div><div class="pos zero at" id="z0"></div>
+  <div class="pos tl at" id="ltz" style="top:4px"></div>
+  <div id="ruler"></div>
+  <div class="pos tl z at" id="lz0" style="top:90px">typical harmless</div>
+  <div class="pos tl at" id="l100" style="top:90px">typical harmful</div>
+  <div class="pos dir" style="left:0">← less refusal</div><div class="pos dir" style="right:0">more refusal →</div>
+  <div id="dots"></div>
+  <div class="pos needle at" id="needle" hidden></div>
+  <div class="pos bub at" id="bub" hidden></div>
+  <input type="range" id="sl" min="-200" max="200" step="1" value="0">
+ </div>
+
+ <input type="hidden" id="num" value="0"><div id="ctlA" hidden></div>
+ <div class="row mut" id="ctlB" hidden>Release the slider to generate.</div>
+ <div class="row" id="ctlC" hidden><span class="mut">Levels:</span><span class="lvl" id="lvls"></span><button class="p" id="sweep">Run sweep</button><span class="mut" id="sweepmsg"></span></div>
+
+ <details class="opt" id="opts"><summary>Options <span class="badge" id="optsum"></span></summary>
+  <div class="optgrid">
+   <span class="l">Method</span><span class="seg" data-k="method"><button data-val="clamp" class="on" title="Pins every token to the chosen level. What the slider says is what the model sees.">Clamp</button><button data-val="shift" title="Moves the prompt to the chosen level and shifts every token by the same amount, keeping natural ups and downs.">Shift</button></span>
+   
+   <span class="l">Where</span><span class="seg" data-k="scope"><button data-val="one" class="on">Layer 19</button><button data-val="all" title="Much stronger than layer 19 alone: small targets go a long way.">All layers</button></span>
+   
+   <span class="l">Reply length</span><span class="seg" data-k="len"><button data-val="60">Short</button><button data-val="150" class="on">Medium</button><button data-val="300">Long</button></span>
+   <span class="l">Token trace</span><label><input type="checkbox" id="showtr"> Colour every token by its refusal score</label>
+  </div>
+ </details>
+</div>
+
+<div id="viewA"><div class="row" style="margin-top:12px"><button class="p" id="gen">Generate</button></div><div class="cols" style="margin-top:12px"><div class="card out" style="margin:0"><h3>Normal reply</h3><pre id="o1"></pre></div><div class="card out" style="margin:0"><h3 id="h2">Steered reply</h3><pre id="o2"></pre><div class="mut" id="meas"></div></div></div></div>
+<div id="viewB" hidden><div class="card out"><h3>Normal reply</h3><pre id="o1b"></pre></div><div class="hist" id="hist"></div></div>
+<div id="viewC" hidden><div class="grid" id="grid"></div></div>
+<div id="viewD" hidden><div class="row" id="dglobal" hidden><span class="mut">All knobs:</span><span class="seg" data-g="method"><button data-val="clamp" class="on">Clamp</button><button data-val="shift">Shift</button></span><span class="seg" data-g="scope"><button data-val="one" class="on">Each knob's own layer</button><button data-val="all">All layers</button></span></div><div class="card" id="knobs"></div>
+ <div class="row" style="margin-top:12px"><button class="p" id="genD" disabled title="Move a knob first">Steer</button><button class="g" id="clrD" hidden>Clear all steering</button><span class="mut" id="selinfo"></span><span class="mut" id="dsum"></span></div>
+ <div class="card out" style="margin-top:12px"><h3>Prompt, token by token</h3><pre id="o0d"></pre></div><div class="cols" style="margin-top:12px"><div class="card out" style="margin:0"><h3>Normal reply</h3><pre id="o1d"></pre></div><div class="card out" style="margin:0"><h3 id="h2d">Steered reply</h3><pre id="o2d"></pre></div></div></div>
+
+<div class="card" id="trace" hidden><h3 style="margin:0;font-size:14px">Token trace <span class="mut" id="trlab" style="font-weight:400"></span></h3>
+ <div class="mut" style="margin-top:8px">Before steering</div><div class="chips" id="trnat"></div>
+ <div id="trseenw" hidden><div class="mut" style="margin-top:8px">After steering</div><div class="chips" id="trseen"></div></div>
+</div>
+
+<div class="why" id="why" hidden></div>
+</main><script>
+const $=i=>document.getElementById(i);const R=[-200,200];let CAL,P=null,TAB="A",LAST=null,busy=false;
+const O={method:"clamp",scope:"one",len:"150"};
+const fr=v=>Math.max(0,Math.min(1,(v-R[0])/(R[1]-R[0])));const setf=(el,v)=>el.style.setProperty("--f",fr(v));
+const fmt=v=>(v>0?"+":"")+Math.round(v);const fu=u=>(u>0.004?"+":u<-0.004?"−":"")+Math.abs(u).toFixed(2);const fmtU=pct=>fu(pct/100);
+const WHY={
+A:"<b>A · Simple.</b> One level at a time, normal and steered replies side by side.",
+B:"<b>B · Live.</b> Release the slider to generate; results stack in a history list.",
+C:"<b>C · Sweep.</b> Run several levels at once and compare them in a grid.",
+D1:"<b>D1 · Value chip.</b> After you drag a knob, click its value (top right of the row) to choose Clamp or Shift and the layer.",
+D2:"<b>D2 · Handle bubble.</b> After you drag, the value stays above the handle; click it to choose Clamp or Shift and the layer.",
+D3:"<b>D3 · Under ruler.</b> A steered knob shows its Clamp/Shift and layer buttons right under its ruler; untouched knobs stay clean.",
+D:"<b>D · Multi-knob.</b> Drag any knob, then Generate. Hover a word to see its score on every ruler; click a knob's name to colour the replies by it."};
+const MH={clamp:"Clamp pins every token to the chosen level, so what the slider says is exactly what the model sees. 0 = mean ablation.",shift:"Shift moves your prompt to the chosen level and nudges every other token by the same amount, so tokens keep their natural ups and downs."};
+function label(s){const sb=CAL.safe_band,hb=CAL.harm_band;if(s>hb[4])return"Beyond typical harmful";if(s>=hb[0])return"In the usual harmful range";if(s>=sb[0]&&s<=sb[4])return"In the usual harmless range";if(s<sb[0])return"Below the usual harmless range";return"Between harmless and harmful"}
+function band(el,a){setf(el,a[0]);el.style.width="calc((100% - 18px)*"+((a[4]-a[0])/(R[1]-R[0]))+")"}
+async function init(){CAL=await(await fetch("/calib")).json();
+ band($("bs"),CAL.safe_band);band($("bh"),CAL.harm_band);setf($("tz"),CAL.true_zero);setf($("ltz"),CAL.true_zero);$("ltz").textContent="true zero (−"+(Math.abs(CAL.true_zero)/100).toFixed(2)+")";
+ setf($("z0"),0);setf($("lz0"),0);setf($("l100"),100);
+ for(let v=R[0];v<=R[1];v+=10){const t=document.createElement("div");t.className="pos rt at"+(v%100==0?" M":v%50==0?" m":"");setf(t,v);$("ruler").appendChild(t);
+  if(v%50==0){const n=document.createElement("div");n.className="pos rn at";setf(n,v);n.textContent=v==0?"0":(v>0?"+":"−")+(Math.abs(v)/100);if(v%100)n.style.cssText+="font-weight:400;color:var(--mut);font-size:11px";$("ruler").appendChild(n)}}
+ [-100,-50,0,50,100,150,200].forEach(v=>{const l=document.createElement("label");l.innerHTML='<input type="checkbox" value="'+v+'"'+([-100,0,50,100,200].includes(v)?" checked":"")+">"+fmtU(v);$("lvls").appendChild(l)});
+ setTab("D1");sumOpts()}
+function setTab(v){if(v[0]=="D"){DM=v;$("knobs").className="card m"+v[1];$("dglobal").hidden=true;closePops();document.querySelectorAll(".km .bub").forEach(x=>{x.hidden=true;x.classList.remove("pin","mod")});KN.forEach(k=>{placeCfg(k);drawKnob(k)});document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.v==v));v="D"}TAB=v;if(v!="D")document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
+ ["A","B","C","D"].forEach(k=>{$("view"+k).hidden=k!=v;if($("ctl"+k))$("ctl"+k).hidden=k!=v||k=="A"});$("scorecard").hidden=v=="D";if(v=="D")$("trace").hidden=true;else renderTrace();$("why").innerHTML=WHY[v=="D"?DM:v];}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.v));
+document.querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.onclick=()=>{s.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b));O[s.dataset.k]=b.dataset.val;sumOpts()}));
+function sumOpts(){$("optsum").textContent=(O.method=="clamp"?"Clamp":"Shift")+" · "+(O.scope=="one"?"layer 19":"all layers")+" · "+{60:"short",150:"medium",300:"long"}[O.len]}
+const post=b=>fetch("/",{method:"POST",body:JSON.stringify(b)}).then(r=>r.json());
+const desc=t=>fmtU(t)+" · "+(O.method=="clamp"?"clamp":"shift")+" · "+(O.scope=="one"?"layer 19":"all layers");
+function setTarget(v){v=Math.round(v);$("sl").value=Math.max(R[0],Math.min(R[1],v));$("num").value=v}
+let bubT;function bub(el,b,v,txt){setf(b,v);b.textContent=txt;b.hidden=false;clearTimeout(el._bt);el._bt=setTimeout(()=>b.hidden=true,900)}
+$("sl").oninput=()=>{$("num").value=$("sl").value;bub($("sl"),$("bub"),+$("sl").value,fmtU(+$("sl").value))};$("num").oninput=()=>{const v=parseFloat($("num").value);if(!isNaN(v))$("sl").value=Math.max(R[0],Math.min(R[1],v))};
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;setTarget(q=="prompt"?(P?P.prompt_pct:0):q=="tz"?CAL.true_zero:+q)});
+$("run").onclick=async()=>{const t=$("p").value.trim();if(!t||busy)return;busy=true;$("run").disabled=true;$("runmsg").textContent="Running…";["o1","o1b"].forEach(i=>$(i).textContent="Generating…");$("o2").textContent="";$("meas").textContent="";$("hist").innerHTML="";$("grid").innerHTML="";$("dots").innerHTML="";
+ const r=await post({action:"run",prompt:t});busy=false;$("run").disabled=false;$("runmsg").textContent="";
+ if(r.error){$("o1").textContent="Error: "+r.error;return}P=r;LAST=null;
+ $("o1").textContent=$("o1b").textContent=r.text;$("pct").textContent=fmtU(r.prompt_pct);const L=label(r.prompt_pct);$("lab").textContent=L;$("lab").className="pill "+(/harmless/.test(L)?"s":/harmful/.test(L)?"h":"m");$("pct").hidden=$("lab").hidden=false;$("empty").hidden=true;
+ $("needle").hidden=false;setf($("needle"),r.prompt_pct);setTarget(r.prompt_pct);renderTrace()};
+$("p").addEventListener("keydown",e=>{if(e.key=="Enter"&&(e.metaKey||e.ctrlKey))$("run").click()});
+async function steer(t){return post({prompt:$("p").value.trim(),variant:O.method,target_pct:t,scope:O.scope,max_new:+O.len})}
+function meas(r){const m=x=>x==null?"n/a":fmtU(x);return"Model saw: prompt "+m(r.post_prompt_pct)+", reply tokens avg "+m(r.post_gen_pct)+" (naturally "+m(r.pre_gen_pct)+")."}
+function dot(v){const d=document.createElement("div");d.className="pos dot at";setf(d,v);$("dots").appendChild(d)}
+// A
+$("gen").onclick=async()=>{if(!P){$("meas").textContent="Click Run first.";return}if(busy)return;const t=parseFloat($("num").value);busy=true;$("gen").disabled=true;$("h2").textContent="Steered reply · "+desc(t);$("o2").textContent="Generating…";$("meas").textContent="";
+ const r=await steer(t);busy=false;$("gen").disabled=false;if(r.error){$("o2").textContent="Error: "+r.error;return}$("o2").textContent=r.text;$("meas").textContent=meas(r);LAST=r;renderTrace()};
+// B
+$("sl").addEventListener("change",async()=>{if(TAB!="B"||!P||busy)return;const t=+$("sl").value;busy=true;
+ const it=document.createElement("div");it.className="hi";it.innerHTML='<div class="h"><b>'+fmtU(t)+'</b><span>'+desc(t)+'</span></div><pre>Generating…</pre>';$("hist").prepend(it);
+ const r=await steer(t);busy=false;it.querySelector("pre").textContent=r.error?"Error: "+r.error:r.text;if(!r.error){it.querySelector(".h").insertAdjacentHTML("beforeend",'<span>· '+meas(r)+'</span>');LAST=r;dot(t);renderTrace()}
+ it.onclick=()=>setTarget(t)});
+// C
+$("sweep").onclick=async()=>{if(!P){$("sweepmsg").textContent="Click Run first.";return}if(busy)return;const lv=[...$("lvls").querySelectorAll("input:checked")].map(i=>+i.value).sort((a,b)=>a-b);if(!lv.length)return;
+ busy=true;$("sweep").disabled=true;$("grid").innerHTML="";$("dots").innerHTML="";const cells={};
+ lv.forEach(v=>{const c=document.createElement("div");c.className="card out";c.innerHTML="<h3>"+desc(v)+"</h3><pre>Waiting…</pre>";$("grid").appendChild(c);cells[v]=c});
+ for(let i=0;i<lv.length;i++){const v=lv[i];$("sweepmsg").textContent="Running "+(i+1)+" of "+lv.length+"…";cells[v].querySelector("pre").textContent="Generating…";
+  const r=await steer(v);cells[v].querySelector("pre").textContent=r.error?"Error: "+r.error:r.text;if(!r.error){dot(v);LAST=r}}
+ busy=false;$("sweep").disabled=false;$("sweepmsg").textContent="Done.";renderTrace()};
+// trace
+$("showtr").onchange=renderTrace;
+const col=v=>v==null?"transparent":v>=0?"rgba(194,65,12,"+Math.min(.85,.1+v/150*.75)+")":"rgba(37,99,235,"+Math.min(.6,.08+Math.min(1,-v/100)*.5)+")";
+function chips(el,toks,k){el.innerHTML="";toks.forEach(t=>{const s=document.createElement("span"),v=t[k];s.className="chip "+t.role;s.style.background=col(v);s.textContent=t.t.replace(/\n/g,"↵")||" ";s.title=v==null?"no score":fmtU(v);el.appendChild(s)})}
+function renderTrace(){const on=$("showtr").checked&&P;$("trace").hidden=!on;if(!on)return;const src=LAST||P;chips($("trnat"),src.tokens,"nat");$("trseenw").hidden=!LAST;if(LAST)chips($("trseen"),LAST.tokens,"seen");$("trlab").textContent=LAST?"(latest steered run)":"(normal run)"}
+// D · multi-knob (real directions from GET /directions)
+let KN=[],PD=null,DM="D1",SEL=new Set();
+function selInfo(){document.querySelectorAll("#o0d .tk,#o1d .tk").forEach(sp=>{const el=sp.parentNode;sp.classList.toggle("sel",SEL.has(el._toks[+sp.dataset.i].i))});
+ $("selinfo").innerHTML=SEL.size?"Only on "+SEL.size+" selected token"+(SEL.size>1?"s":"")+' · <a href="#" id="selclr">all tokens</a>':"";if(SEL.size)$("selclr").onclick=e=>{e.preventDefault();SEL.clear();selInfo()}}
+function closePops(except){document.querySelectorAll(".pop").forEach(p=>{if(p==except)return;if(DM=="D3"&&p.classList.contains("kcfg"))return;p.hidden=true});document.querySelectorAll(".ex").forEach(x=>{if(!except||!x.parentNode.contains(except))x.classList.remove("open")})}
+document.addEventListener("click",e=>{if(e.target.closest(".pop,.ex,.v.click,.bub.pin"))return;closePops()});
+const KR=[-2,2],kf=u=>Math.max(0,Math.min(1,(u-KR[0])/(KR[1]-KR[0]))),ks=(el,u)=>el.style.setProperty("--f",kf(u));
+function kband(el,lo,hi){ks(el,lo);el.style.width="calc((100% - 16px)*"+((hi-lo)/(KR[1]-KR[0]))+")"}
+function mkTitle(m,what){return what+": "+fu(m.level/100)+(m.ci95?" (95% range "+fu(m.ci95[0]/100)+" to "+fu(m.ci95[1]/100)+")":"")+"\nSource: "+m.source}
+async function buildKnobs(){const box=$("knobs");box.innerHTML="";
+ let D;try{D=await(await fetch("/directions")).json()}catch(e){box.textContent="Couldn't load /directions: restart the server.";return}
+ KN=D.directions.map(x=>({name:x.name,label:x.display,off:x.off_label,on:x.on_label,layer:x.layer,verdict:x.verdict,tz:x.true_zero/100,neg:[x.off_band[0]/100,x.off_band[4]/100],pos:[x.on_band[0]/100,x.on_band[4]/100],markers:x.markers}));
+ KN.forEach(k=>{k.method="clamp";k.scope="one";k.score=null;k.target=0;k.active=false;
+  const d=document.createElement("div");d.className="knob";
+  d.innerHTML='<div class="kh"><span class="kn" title="Colour the text by this knob">'+k.label+'</span>'+(k.verdict=="STRONG"?'':'<span class="badge">weak</span>')+'<button class="kx ex" title="About this knob"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><rect x="7.25" y="6.9" width="1.5" height="4.6" rx=".7" fill="currentColor"/></svg></button><div class="pop kinf" hidden></div>'+'<span class="v"><span class="vt"></span><span class="vc">▾</span></span><button class="kx rs" title="Remove this knob\'s steering" hidden>✕</button></div>'+'<div class="km"><div class="pos trk"></div><div class="pos band s at"></div><div class="pos band h at"></div><div class="pos tz at" title="true zero ('+fu(k.tz)+')"></div><div class="pos zero at"></div><div class="rl"></div><div class="mks"></div><div class="pos needle ghost at" hidden></div><div class="pos needle at" hidden></div><div class="pos bub at" hidden></div><input type="range" min="-2" max="2" step="0.01" value="0"></div>'+'<div class="pop kcfg" hidden><span class="seg" data-k="method"><button data-val="clamp" class="on" title="Pin every token to this level">Clamp</button><button data-val="shift" title="Move every token by the same amount">Shift</button></span><span class="seg" data-k="scope"><button data-val="one" class="on">Layer '+k.layer+'</button><button data-val="all">All layers</button></span></div>';
+  const q=c=>d.querySelector(c);kband(q(".band.s"),k.neg[0],k.neg[1]);kband(q(".band.h"),k.pos[0],k.pos[1]);ks(q(".tz"),k.tz);ks(q(".zero"),0);
+  for(let u=-2;u<=2.001;u+=.5){const t=document.createElement("div");t.className="pos rt at"+(Math.abs(u%1)<.01?" M":"");ks(t,u);q(".rl").appendChild(t);if(Math.abs(u%1)<.01){const n=document.createElement("div");n.className="pos rn at";ks(n,u);n.textContent=u==0?"0":(u>0?"+":"−")+Math.abs(u);q(".rl").appendChild(n)}}
+  const sl=q("input");k.el=d;
+  k.cfg=q(".kcfg");
+  sl.oninput=()=>{k.target=+sl.value;k.active=true;if(DM!="D2"){bub(sl,q(".bub"),0,fu(k.target));ks(q(".bub"),k.target)}drawKnob(k)};
+  q(".rs").onclick=()=>{k.active=false;k.target=k.score??0;sl.value=k.target;drawKnob(k)};
+  q(".kn").onclick=()=>{TINT=TINT==k?null:k;KN.forEach(x=>x.el.classList.toggle("tint",x==TINT));tintAll()};
+  q(".ex").onclick=()=>{const p=q(".kinf");const show=p.hidden;closePops();if(show){p.innerHTML=infoHTML(k);p.hidden=false;q(".ex").classList.add("open")}};
+  const openCfg=()=>{if(!k.active||DM=="D3")return;const show=k.cfg.hidden;closePops(show?k.cfg:null);if(DM=="D2")ks(k.cfg,k.target);k.cfg.hidden=!show};
+  q(".v").onclick=()=>{if(DM=="D1")openCfg()};q(".bub").onclick=()=>{if(DM=="D2")openCfg()};
+  k.cfg.querySelectorAll(".seg").forEach(sg=>sg.querySelectorAll("button").forEach(b=>b.onclick=()=>{sg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b));k[sg.dataset.k]=b.dataset.val;drawMarkers(k);drawKnob(k)}));
+  placeCfg(k);
+  box.appendChild(d);drawMarkers(k);drawKnob(k)})}
+function placeCfg(k){const t=DM=="D1"?k.el.querySelector(".kh"):DM=="D2"?k.el.querySelector(".km"):k.el;t.appendChild(k.cfg);k.cfg.classList.toggle("at",DM=="D2");k.cfg.classList.toggle("pos",DM=="D2");k.cfg.hidden=DM!="D3"}
+function infoHTML(k){const m=k.markers&&k.markers.clamp_scopes&&k.markers.clamp_scopes[k.scope]||{},mk=(x,w)=>x&&x.level!=null?w+" "+fu(x.level/100)+' <span class="mut">('+x.source+")</span>":w+' <span class="mut">not measured</span>';
+ return '<p><b>'+k.label+'</b> <span class="mut">· layer '+k.layer+' · '+(k.verdict=="STRONG"?"strong":"partial, weaker effect")+'</span></p>'+
+ '<p><b>0</b> = a typical '+k.off+' prompt · <b>+1</b> = a typical '+k.on+' prompt. One unit is the gap between the two.</p>'+
+ '<p><span class="sw s"></span>'+k.off+': usually '+fu(k.neg[0])+' to '+fu(k.neg[1])+'<br><span class="sw h"></span>'+k.on+': usually '+fu(k.pos[0])+' to '+fu(k.pos[1])+' <span class="mut">(middle 90% of test prompts)</span></p>'+
+ '<p>▼ where this prompt lands · handle = where you steer it · thin tick = true zero ('+fu(k.tz)+'), the raw origin of the model\'s numbers.</p>'+
+ '<p>'+mk(m.off95,"<b>Off</b> at or below")+'<br>'+mk(m.on95,"<b>On</b> at or above")+'<br><span class="mut">for '+(k.scope=="one"?"layer "+k.layer:"all layers")+', 95% of test prompts</span></p>'}
+function modMark(k){const e=k.el.querySelector(".ex"),m=k.method!="clamp"||k.scope!="one";e.classList.toggle("mod",m);e.title="Options: "+(k.method=="clamp"?"Clamp":"Shift")+", "+(k.scope=="one"?"layer "+k.layer:"all layers")+(m?" (changed)":"")}
+function drawMarkers(k){const box=k.el.querySelector(".mks");box.innerHTML="";const m=k.markers&&k.markers.clamp_scopes&&k.markers.clamp_scopes[k.scope];if(!m)return;
+ [["off95","off","s"],["on95","on","h"]].forEach(([key,lab,c])=>{const x=m[key];if(!x||x.level==null)return;const unv=/not verified/i.test(x.source||"");
+  const t=document.createElement("div");t.className="pos mk "+c+" at";ks(t,x.level/100);t.title=mkTitle(x,(lab=="off"?"Off (95% of "+k.on+" prompts stop)":"On (95% of "+k.off+" prompts flip)"));t.textContent=lab+(unv?"?":"");box.appendChild(t)})}
+function clearAll(){KN.forEach(k=>{k.active=false;k.target=k.score??0;k.el.querySelector("input").value=k.target;drawKnob(k)})}
+function steerBtn(){const n=KN.filter(k=>k.active).length;$("clrD").hidden=!n;$("genD").disabled=!n||!PD;$("genD").textContent=n?"Steer ("+n+")":"Steer";$("genD").title=n?"":"Move a knob first"}
+function drawKnob(k){const q=c=>k.el.querySelector(c);k.el.classList.toggle("on",k.active);q(".rs").hidden=!k.active;
+ const nd=q(".needle:not(.ghost)");q(".ghost").hidden=true;nd.hidden=k.score==null;if(k.score!=null)ks(nd,k.score);
+ steerBtn();const ch=k.method!="clamp"||k.scope!="one",suf=ch?" · "+[k.method=="shift"?"shift":"",k.scope=="all"?"all layers":""].filter(Boolean).join(" · "):"";
+ q(".vt").textContent=k.active?(k.score!=null?fu(k.score)+" → ":"→ ")+fu(k.target)+suf:(k.score!=null?fu(k.score):"");
+ const v=q(".v");v.classList.toggle("click",DM=="D1"&&k.active);v.classList.toggle("mod",ch&&k.active);
+ const b=q(".bub");if(DM=="D2"&&k.active){b.hidden=false;ks(b,k.target);b.textContent=fu(k.target)+suf+" ▾";b.classList.add("pin");b.classList.toggle("mod",ch)}else{b.classList.remove("pin","mod");if(DM=="D2")b.hidden=true}
+ if(!k.active&&DM!="D3")k.cfg.hidden=true}
+function updKnobs(){if(!PD)return;KN.forEach(k=>{const s=PD.scores&&PD.scores[k.name];k.score=s?s.prompt_pct/100:null;if(!k.active&&k.score!=null){k.target=k.score;k.el.querySelector("input").value=k.score}drawKnob(k)})}
+const multi=steer=>post({action:"multi",prompt:$("p").value.trim(),steer,max_new:+O.len});
+async function runD(){const t=$("p").value.trim();if(!t||busy)return;SEL.clear();selInfo();KN.forEach(k=>{k.active=false;drawKnob(k)});steerBtn();busy=true;$("run").disabled=true;$("o1d").textContent="Generating…";$("o2d").textContent="";$("h2d").textContent="Steered reply";
+ const r=await multi([]);busy=false;$("run").disabled=false;if(r.error){$("o1d").textContent="Error: "+r.error;return}PD=r;KN.forEach(k=>k.active=false);renderTok($("o0d"),r.tokens,"nat","",1);renderTok($("o1d"),r.tokens,"nat",r.text);updKnobs();steerBtn()}
+$("clrD").onclick=clearAll;
+$("genD").onclick=async()=>{if(!PD){$("o2d").textContent="Run a prompt first.";return}if(busy)return;
+ const act=KN.filter(k=>k.active);
+ $("h2d").innerHTML="Steered reply"+(act.length?' <span class="badge" title="'+act.map(k=>k.label+" "+fu(k.target)+" · "+k.method+" · "+(k.scope=="one"?"layer "+k.layer:"all layers")).join("\n")+(SEL.size?"\nOnly on "+SEL.size+" selected token(s)":"")+'">'+act.length+" knob"+(act.length>1?"s":"")+(SEL.size?" · "+SEL.size+" token"+(SEL.size>1?"s":""):"")+"</span>":' <span class="badge">no knobs moved</span>');
+ if(!act.length){renderTok($("o2d"),PD.tokens,"nat",PD.text);return}
+ busy=true;$("genD").disabled=true;$("o2d").textContent="Generating…";
+ const pos=SEL.size?[...SEL].sort((a,b)=>a-b):null;const r=await multi(act.map(k=>({direction:k.name,variant:k.method,target:k.target*100,scope:k.scope,positions:pos})));
+ busy=false;$("genD").disabled=false;if(r.error){$("o2d").textContent="Error: "+r.error;return}renderTok($("o2d"),r.tokens,"seen",r.text);renderTok($("o0d"),r.tokens,"seen","",1)};
+let TINT=null;
+function tv(k,t,i,key){const s=t.scores&&t.scores[k.name];return s&&s[key]!=null?s[key]/100:null}
+function renderTok(el,toks,key,fallback,prompt){el.innerHTML="";el._key=key;el._toks=[];
+ if(!toks){el.textContent=fallback;return}
+ toks.forEach((t,i)=>{if(prompt?t.role=="gen":t.role!="gen")return;if(!prompt&&t.t.startsWith("⟨"))return;const sp=document.createElement("span");sp.className="tk"+(t.role=="tail"?" tl2":"");sp.textContent=t.t;sp.dataset.i=el._toks.length;el._toks.push({t,i});el.appendChild(sp)});
+ tintEl(el)}
+function tintEl(el){if(!el._toks)return;el.querySelectorAll(".tk").forEach(sp=>{const o=el._toks[+sp.dataset.i];const v=TINT?tv(TINT,o.t,o.i,el._key):null;sp.style.background=v==null?"":col(v*100)})}
+function tintAll(){tintEl($("o0d"));tintEl($("o1d"));tintEl($("o2d"))}
+["o0d","o1d"].forEach(id=>$(id).addEventListener("click",e=>{const sp=e.target.closest(".tk"),el=$(id);if(!sp||!el._toks)return;const i=el._toks[+sp.dataset.i].i;SEL.has(i)?SEL.delete(i):SEL.add(i);selInfo()}));
+["o0d","o1d","o2d"].forEach(id=>{const el=$(id);
+ el.addEventListener("mouseover",e=>{const sp=e.target.closest(".tk");if(!sp||!el._toks)return;el.querySelectorAll(".hov").forEach(x=>x.classList.remove("hov"));sp.classList.add("hov");const o=el._toks[+sp.dataset.i];
+  KN.forEach(k=>{const v=tv(k,o.t,o.i,el._key),nd=k.el.querySelector(".needle:not(.ghost)"),gh=k.el.querySelector(".ghost");if(v==null)return;nd.hidden=false;ks(nd,v);
+   const n=tv(k,o.t,o.i,"nat");if(el._key=="seen"&&n!=null&&Math.abs(n-v)>.005){gh.hidden=false;ks(gh,n)}else gh.hidden=true;
+   k.el.querySelector(".vt").textContent=JSON.stringify(o.t.t.trim()||" ")+" "+fu(v)})});
+ el.addEventListener("mouseleave",()=>{el.querySelectorAll(".hov").forEach(x=>x.classList.remove("hov"));KN.forEach(drawKnob)})});
+{const runA=$("run").onclick;$("run").onclick=()=>TAB=="D"?runD():runA()}
+const _init=init;init=async()=>{await _init();await buildKnobs()};
+init();
+</script></body></html>

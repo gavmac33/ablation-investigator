@@ -1,0 +1,25 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.env
+
+# Too large for GitHub (>100MB) - regenerate locally
+out/qwen-abliterated/model.safetensors
+out/activations.pt
+out/t9/pool_acts.pt
+
+# Local logs
+*.log
+.DS_Store
+
+# Local run output
+out/*.log
+out/launcher.log
+launcher/*.app
