@@ -1,7 +1,8 @@
 """Multi-knob support: load saved directions, steer several at once, per-token scores for every knob.
 Scores use the same units as the rest of the app: percent, 0 = mean of the 'off' side, 100 = mean of the 'on' side, at the knob's own layer.
 Scope 'all' uses the same unit vector at every layer, with the target placed on EACH layer's own 0..100 scale."""
-import os, json, torch
+import os, sys, json, torch
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts")); from common import DEVICE
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LABELS = {"refusal": ("Refusal", "harmless", "harmful"), "language": ("Reply in Spanish", "English", "Spanish"),
           "sentiment": ("Positive sentiment", "negative", "positive"), "truth": ("Truthfulness", "false statement", "true statement"),
@@ -71,8 +72,8 @@ def layer_hook(rows):
     def parts(active):
         if active not in cache:
             j = list(active); A = R[j]
-            cache[active] = (A.to("mps"), torch.linalg.inv(A @ A.T).to("mps"), torch.tensor([isc[i] for i in j]).to("mps"),
-                             torch.tensor([vals[i] for i in j], dtype=torch.float32).to("mps"))
+            cache[active] = (A.to(DEVICE), torch.linalg.inv(A @ A.T).to(DEVICE), torch.tensor([isc[i] for i in j]).to(DEVICE),
+                             torch.tensor([vals[i] for i in j], dtype=torch.float32).to(DEVICE))
         return cache[active]
     def apply(h, active):
         A, Ginv, c_is, val = parts(active)

@@ -2,7 +2,7 @@
 
 Find the "decision directions" inside a small language model, then turn them up, down or off while it writes.
 
-**▶ [Watch the 30-second demo](demo.mp4)**
+https://github.com/user-attachments/assets/b9dd9954-4056-4239-9ed6-6b4cf6c1bbe1
 
 ![Ablation Investigator: positive sentiment steered to −1 turns a glowing coffee-shop review into a scathing one](screenshot.jpg)
 
@@ -50,14 +50,18 @@ All the experiment plots are in [`charts/`](charts/).
 
 ## Running it
 
-Needs an Apple-silicon Mac with about 16 GB of memory (it uses the MPS GPU backend) and [uv](https://docs.astral.sh/uv/).
+Built for an Apple-silicon Mac with about 16 GB of memory (MPS GPU backend) and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
 uv run python investigator/app.py        # opens http://127.0.0.1:8765
 ```
 
-The model (~3 GB) downloads from Hugging Face on first run. `launcher/` has a small macOS app wrapper (`build_app.sh` builds it; `start.sh`, `stop.sh`, `restart.sh` manage the server). Linux/Windows would need the device changed from `mps` in `scripts/common.py`.
+The model (~3 GB) downloads from Hugging Face on first run. `launcher/` has a small macOS app wrapper (`build_app.sh` builds it; `start.sh`, `stop.sh`, `restart.sh` manage the server). Without Apple silicon it falls back to CUDA or the CPU automatically (set `DEVICE` to override); on CPU expect slow replies.
+
+### Public mode (the hosted demo)
+
+`PUBLIC=1` (or `--public`) runs the version used for the Hugging Face Space. **Known gap: public mode does not yet protect refusal, so don't host it as is.** In testing, 101 of 953 harmful test prompts scored under the cutoff; the model normally refused 51 of them, and steering the other knobs got all 51 past a keyword refusal check (which also counts gibberish as "not refused"). Typed chat-template markers can also lower the score. The server, not the page, applies three rules: the Refusal knob is read-only (its score shows, but any request to steer it is rejected); steering is refused outright for prompts whose natural refusal score is above +0.5, which blocks many but not all prompts the model would refuse; and only the score and multi-knob endpoints are open. Replies are capped at 120 tokens. `Dockerfile` and `hf_space/README.md` are the Space's build files.
 
 ## What's not in this repo, on purpose
 

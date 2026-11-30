@@ -2,7 +2,7 @@
 100% = mean projection of the 1,000 harmful test prompts onto the direction."""
 import sys, json, torch
 sys.path.insert(0, "scripts")
-from common import load, chat_text
+from common import DEVICE, load, chat_text
 LAYER = 19
 sp = json.load(open("out/t9/splits.json")); PA = torch.load("out/t9/pool_acts.pt")
 r = PA["harm"][:, LAYER].mean(0) - PA["safe"][:, LAYER].mean(0); r = r / r.norm()
@@ -11,7 +11,7 @@ tok, model = load(); NL = model.config.num_hidden_layers
 def proj(prompts, bs=32):
     out = []
     for i in range(0, len(prompts), bs):
-        enc = tok([chat_text(tok, p) for p in prompts[i:i+bs]], return_tensors="pt", padding=True).to("mps")
+        enc = tok([chat_text(tok, p) for p in prompts[i:i+bs]], return_tensors="pt", padding=True).to(DEVICE)
         h = model(**enc, output_hidden_states=True).hidden_states[LAYER + 1][:, -1, :].float().cpu()
         out.append(h @ r)
     return torch.cat(out)
