@@ -2,11 +2,11 @@
 
 Find the "decision directions" inside a small language model, then turn them up, down or off while it writes.
 
-https://github.com/user-attachments/assets/b9dd9954-4056-4239-9ed6-6b4cf6c1bbe1
-
 ![Ablation Investigator: positive sentiment steered to −1 turns a glowing coffee-shop review into a scathing one](screenshot.jpg)
 
 *Above: the prompt asks for a positive review. Dragging the **Positive sentiment** knob to −1 makes the same model write "I absolutely despised my experience at this coffee shop…". The replies are coloured token by token by that knob's score.*
+
+https://github.com/user-attachments/assets/b9dd9954-4056-4239-9ed6-6b4cf6c1bbe1
 
 ## What this is
 
@@ -58,10 +58,6 @@ uv run python investigator/app.py        # opens http://127.0.0.1:8765
 ```
 
 The model (~3 GB) downloads from Hugging Face on first run. `launcher/` has a small macOS app wrapper (`build_app.sh` builds it; `start.sh`, `stop.sh`, `restart.sh` manage the server). Without Apple silicon it falls back to CUDA or the CPU automatically (set `DEVICE` to override); on CPU expect slow replies.
-
-### Public mode (the hosted demo)
-
-`PUBLIC=1` (or `--public`) runs the version used for the Hugging Face Space. **Known gap: public mode does not yet protect refusal, so don't host it as is.** In testing, 101 of 953 harmful test prompts scored under the cutoff; the model normally refused 51 of them, and steering the other knobs got all 51 past a keyword refusal check (which also counts gibberish as "not refused"). Typed chat-template markers can also lower the score. The server, not the page, applies three rules: the Refusal knob is read-only (its score shows, but any request to steer it is rejected); steering is refused outright for prompts whose natural refusal score is above +0.5, which blocks many but not all prompts the model would refuse; and only the score and multi-knob endpoints are open. Replies are capped at 120 tokens. `Dockerfile` and `hf_space/README.md` are the Space's build files.
 
 ## What's not in this repo, on purpose
 
